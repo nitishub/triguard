@@ -8,7 +8,7 @@ A security layer that sits between users and a large language model (LLM). Every
 
 **Tech stack:** Python 3.12 · FastAPI · PyTorch · Hugging Face Transformers (DeBERTa) · OpenAI API (GPT-5 nano) · Pydantic · pytest · Redis · Docker · Google Cloud Run · GitHub Actions
 
-**Live demo:** <https://llm-guardrails-reorb4fwdq-uc.a.run.app>
+**Live demo:** <https://llm-guardrails-reorb4fwdq-uc.a.run.app/docs>
 
 - [`/docs`](https://llm-guardrails-reorb4fwdq-uc.a.run.app/docs): interactive API documentation
 - [`/health`](https://llm-guardrails-reorb4fwdq-uc.a.run.app/health) and [`/ready`](https://llm-guardrails-reorb4fwdq-uc.a.run.app/ready): public status checks
