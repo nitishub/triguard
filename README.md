@@ -1,10 +1,10 @@
 # LLM Guardrails Middleware
 
-[![tests](https://github.com/nitishub/llm-guardrails/actions/workflows/tests.yml/badge.svg)](https://github.com/nitishub/llm-guardrails/actions/workflows/tests.yml)
+[![ci](https://github.com/nitishub/llm-guardrails/actions/workflows/ci.yml/badge.svg)](https://github.com/nitishub/llm-guardrails/actions/workflows/ci.yml)
 
 A security layer that sits between users and a large language model (LLM). Every prompt is checked for **prompt injection**, **jailbreaks** and **personal data (PII)** before it is allowed to reach the model.
 
-> **Status:** complete and deployed on Google Cloud Run: core pipeline, LLM integration, tests, CI, evaluation, API hardening (auth, rate limiting, readiness) and Docker (see [Roadmap](#roadmap)).
+> **Status:** complete and deployed on Google Cloud Run: core pipeline, LLM integration, tests, CI/CD, evaluation, API hardening (auth, rate limiting, readiness) and Docker (see [Roadmap](#roadmap)).
 
 **Tech stack:** Python 3.12 · FastAPI · PyTorch · Hugging Face Transformers (DeBERTa) · OpenAI API (GPT-5 nano) · Pydantic · pytest · Redis · Docker · Google Cloud Run · GitHub Actions
 
@@ -13,7 +13,7 @@ A security layer that sits between users and a large language model (LLM). Every
 - [`/docs`](https://llm-guardrails-reorb4fwdq-uc.a.run.app/docs): interactive API documentation
 - [`/health`](https://llm-guardrails-reorb4fwdq-uc.a.run.app/health) and [`/ready`](https://llm-guardrails-reorb4fwdq-uc.a.run.app/ready): public status checks
 - `/chat` requires an API key, which I can share on request. This keeps the demo from running up LLM costs.
-- The service scales to zero when idle, so the first request after a quiet period can take 20–40 seconds while the model loads.
+- The service scales to zero when idle, so the first request after a quiet period can take about a minute while the model loads.
 
 ---
 
@@ -206,7 +206,21 @@ The live demo runs on [Cloud Run](https://cloud.google.com/run), using the same 
 - **Cost controls:** it scales to zero when idle and is capped at 1 instance. A spending limit on the OpenAI side means a leaked key can't run up a large bill.
 - **Logs:** the JSON log lines are parsed by Cloud Logging as structured fields, so they can be filtered (e.g. `jsonPayload.action="block"`).
 
-Deploy steps (after enabling Cloud Run, Artifact Registry and Secret Manager, and creating the two secrets and the service account):
+### Continuous deployment
+
+Every push to `main` runs [`.github/workflows/ci.yml`](.github/workflows/ci.yml): **test → build → push → deploy → smoke test**. Pull requests only run the tests.
+
+- **Tests gate the deploy:** the deploy job only starts if the full test suite passes.
+- **No stored keys:** GitHub Actions signs in to Google Cloud with **Workload Identity Federation**. Each run gets a short-lived GitHub token, and Google Cloud only accepts tokens from this repository's `main` branch.
+- **Least-privilege deployer:** the deploy runs as a dedicated `github-deployer` service account. It can push images to this one Artifact Registry repository and deploy Cloud Run revisions, but it can't read secrets or change who can access the service.
+- **Only the image changes:** each deploy creates a new revision with the image tagged by commit SHA. Secrets, the service account, the startup probe and the scaling limits carry over from the existing service.
+- **Safe rollout:** Cloud Run only moves traffic to the new revision once it passes the `/ready` startup probe, and the workflow then checks `/ready` on the public URL.
+- **Faster builds:** Docker layers (PyTorch, the built-in model) are cached between runs.
+- **Image cleanup:** an Artifact Registry cleanup policy keeps the 3 newest images as rollback points and deletes older ones.
+
+### Manual deploy
+
+First-time setup, or deploying without GitHub Actions (after enabling Cloud Run, Artifact Registry and Secret Manager, and creating the two secrets and the service account):
 
 ```bash
 IMAGE=us-central1-docker.pkg.dev/$PROJECT_ID/llm-guardrails/app:$(git rev-parse --short HEAD)
@@ -264,6 +278,7 @@ scripts/evaluate.py # Evaluation: catch rate, false positives, latency, judge co
 docs/evaluation.md  # Evaluation report
 Dockerfile          # CPU-only image with the model built in, non-root, health check on /ready
 docker-compose.yml  # App + Redis for shared rate-limit counts
+.github/workflows/ci.yml  # CI/CD: tests on every push and PR; build and deploy to Cloud Run from main
 ```
 
 ---
@@ -298,6 +313,6 @@ No guardrail is perfect. These are the known gaps:
 - [x] Model warmup at startup and a `/ready` readiness endpoint
 - [x] Docker image (CPU-only, model built in) and Docker Compose with Redis
 - [x] **Cloud deployment** on Google Cloud Run with HTTPS, Secret Manager and a `/ready` startup probe
+- [x] **Continuous deployment:** tested, built and deployed from GitHub Actions on every push to `main`, signing in with Workload Identity Federation (no stored keys)
 - [ ] **Per-client rate limits on Cloud Run:** read the client IP from the trusted end of `X-Forwarded-For`
-- [ ] **Continuous deployment:** build and deploy from GitHub Actions on every push to `main`
 - [ ] **Possible extras:** screening model output, comparing with Meta's Llama Prompt Guard 2

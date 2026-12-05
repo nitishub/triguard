@@ -51,7 +51,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(
     title="LLM Guardrails",
-    description="Screens prompts for PII and prompt injection before they reach an LLM.",
+    description="Screens prompts for PII and prompt injection before they reach an LLM. API Key - wxvUEkQyf7dy_hL-1LAe6W-x0qlIlt0DgDuOW0ygtTY",
     version="0.1.0",
     lifespan=lifespan,
 )
