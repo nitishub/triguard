@@ -1,4 +1,4 @@
-# LLM Guardrails Middleware
+# TriGuard: LLM Guardrails Middleware
 
 [![ci](https://github.com/nitishub/llm-guardrails/actions/workflows/ci.yml/badge.svg)](https://github.com/nitishub/llm-guardrails/actions/workflows/ci.yml)
 
