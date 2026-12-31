@@ -1,6 +1,6 @@
 # TriGuard: LLM Guardrails Middleware
 
-[![ci](https://github.com/nitishub/llm-guardrails/actions/workflows/ci.yml/badge.svg)](https://github.com/nitishub/llm-guardrails/actions/workflows/ci.yml)
+[![ci](https://github.com/nitishub/triguard/actions/workflows/ci.yml/badge.svg)](https://github.com/nitishub/triguard/actions/workflows/ci.yml)
 
 A security layer that sits between users and a large language model (LLM). Every prompt is checked for **prompt injection**, **jailbreaks** and **personal data (PII)** before it is allowed to reach the model.
 
@@ -99,8 +99,8 @@ Full method, raw outputs and trade-offs are in **[docs/evaluation.md](docs/evalu
 **Requirements:** Python 3.12 (or Docker) and an OpenAI API key.
 
 ```bash
-git clone https://github.com/nitishub/llm-guardrails.git
-cd llm-guardrails
+git clone https://github.com/nitishub/triguard.git
+cd triguard
 
 python3.12 -m venv .venv
 source .venv/bin/activate
